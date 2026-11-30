@@ -73,7 +73,7 @@ Earth-observation satellites such as the European Space Agency's **Copernicus Se
 * **Input:** 27,000 raw $64 \times 64 \times 3$ RGB satellite image patches across Europe from the open EuroSAT benchmark.
 * **Challenge:** Group these satellite patches into natural, physically coherent land-cover types **without showing the models a single ground-truth class label or folder name during training**.
 * **Methodology:** We engineered **78 rotation-invariant, domain-specific visual descriptors** (colour moments, GLCM textures, local binary patterns, and Sobel gradient metrics), partitioned the dataset under an **80/20 train/holdout protocol** (21,600 study vs 5,400 holdout patches), compressed the space using a **95% Scree Rule PCA model** (reducing 78 dimensions down to 28 principal components), and discovered $K=10$ natural land-cover clusters via **K-Means++**.
-* **Verification:-** Intrinsic geometric validation (**Silhouette = 0.175, Davies-Bouldin = 1.645, Multi-seed Stability ARI = 0.9986**), followed by a sealed, double-blind **Post-Hoc Reference Audit** (**ARI = 0.299, NMI = 0.429** against all 10 EuroSAT reference classes).
+* **Verification:** Intrinsic geometric validation (**Silhouette = 0.175, Davies-Bouldin = 1.645, Multi-seed Stability ARI = 0.9986**), followed by a sealed, double-blind **Post-Hoc Reference Audit** (**ARI = 0.299, NMI = 0.429** against all 10 EuroSAT reference classes).
 
 ```
 Raw Images (27,000 × 12,288 Pixels)
@@ -300,7 +300,7 @@ Cluster 01           PermanentCrop & Pasture       74.3%         Moderate greenn
 
 ## Interactive Research Workbench (UI Walkthrough)
 
-The TerraLens frontend is a high-performance, single-page application built with **React 19, TypeScript, and Vite**, communicating with the Python backend via typed JSON endpoints.
+The TerraLens frontend is a high-performance, single-page application built with **React 19, TypeScript, and Vite**, communicating with the Python backend via typed JSON endpoints. The sidebar opens six workspace views: **Observatory**, **Map my image**, **Sort my photos**, **Patch analyzer**, **Cluster atlas**, and **Model lab** (which hosts the *Projection Lab*, *Experiment Bench*, and *Reference Audit* sub-tabs).
 
 ### Application 1: Observatory
 *Inspect the complete 27,000-patch EuroSAT dataset with linked visual cluster galleries.*
@@ -359,6 +359,17 @@ The TerraLens frontend is a high-performance, single-page application built with
   * Upload any custom satellite JPEG/PNG or select bundled test patches.
   * The backend extracts 78 descriptors, standardizes using study-fitted $\mu$ and $\sigma$, projects into 28-D PCA space, and calculates Euclidean distances to all 10 cluster centroids.
   * Displays assigned primary cluster, runner-up cluster margin, and the top-5 nearest neighbors from the EuroSAT archive.
+
+---
+
+### Cluster Atlas
+*Explore each of the 10 discovered land-cover groups with representative and boundary patches.*
+
+![Cluster Atlas](docs/screenshots/cluster-atlas.jpg)
+
+* **Key Features:**
+  * Displays representative patches closest to each centroid alongside boundary patches and top characteristic descriptors.
+  * Keeps reference EuroSAT class labels hidden so visual inspection focuses on colour, texture, and edge similarity.
 
 ---
 
