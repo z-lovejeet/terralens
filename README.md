@@ -715,7 +715,10 @@ PYTHONPATH=backend .venv/bin/python scripts/build_study_guide_pdf.py
 #    (edits the existing deck in output/presentation/; needs python-pptx, segno, pymupdf and Keynote on macOS)
 PYTHONPATH=backend .venv/bin/python scripts/update_presentation_final.py
 
-# 4. Package byte-identical submission ZIPs for all 3 teammates
+# 4. Generate a one-page Project Links PDF with scannable QR codes (reads links.json)
+.venv/bin/python scripts/build_project_links_pdf.py
+
+# 5. Package byte-identical submission ZIPs for all 3 teammates
 PYTHONPATH=backend .venv/bin/python scripts/package_submission.py --final
 ```
 
@@ -753,6 +756,7 @@ PYTHONPATH=backend .venv/bin/python -m pytest -v
   * Asserts that Sort my photos separates clearly different land into pure groups, picks K at the elbow of the inertia curve, reuses the frozen scaler and PCA, and rejects bad batches.
 * `test_offline.py`:
   * Asserts that no application module imports a network client (`urllib`, `requests`, `httpx`, `socket`, or an AI library), that no module reads an API key, and that the removed routes (the old AI features, Crisis Radar and Places like mine) no longer exist. Only the offline study pipeline downloads the public EuroSAT archive.
+
 ---
 
 ## REST API Reference
@@ -829,6 +833,7 @@ terralens/
 │   ├── test_browser_workflow.mjs # Chrome DevTools Protocol end-to-end browser test
 │   ├── capture_screenshots.mjs   # Screenshot automation
 │   ├── build_deliverables.py, build_study_guide_pdf.py, build_presentation.mjs,
+│   │   build_project_links_pdf.py (1-page QR links PDF),
 │   │   update_presentation_applied.py (earlier deck edit), update_presentation_final.py (final deck + QR slide),
 │   │   export_pdf.py, package_submission.py   # Academic deliverables
 │   └── generate_readme_diagrams.py # SVG diagram generator for documentation
@@ -847,6 +852,10 @@ terralens/
 │   └── plans/, specs/            # Design notes written during the build
 ├── tests/                        # 52 pytest tests: test_science (study invariants),
 │                                 #   test_api, test_land_tools (land model, Map my image, Sort my photos), test_offline
+├── TESTING_AND_INSTALLATION.md   # Evaluator step-by-step installation and testing guide
+├── links.json                    # Verified live demo, GitHub, and dataset URLs
+├── team.example.json             # Template for local team member metadata
+├── PROJECT_LINKS.example.txt     # Template for local submission project links note
 ├── Dockerfile                    # Production container (also used for Render)
 ├── render.yaml                   # Render cloud deployment definition
 ├── requirements.txt / requirements.lock.txt           # Runtime dependencies (loose / exact)
