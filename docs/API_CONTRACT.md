@@ -27,6 +27,7 @@ Returns `{project, dataset, preprocessing, split, quality, feature_names, featur
 - `POST /experiments` body `{k:2..15,variance:0.9|0.95|0.99,seed:0..9999,sample_size:200..3000,tsne_perplexity:10|30|50|null}` -> `{id,status}`. Backend may cap hosted samples, explicitly advertise in `/capabilities`.
 - `GET /experiments/{id}` -> `{id,status:queued|running|completed|failed,stage,config,result?:{...run,points:[{id,pca,cluster,tsne?}],tsne?:{perplexity,trustworthiness,runtime_seconds},...},error?:string}`. An optional new t-SNE fit runs on the same retained PCA features and uses the same point IDs and existing K-Means group colours.
 - `GET /experiments` -> `{experiments:[job...]}` newest first.
+- `GET /analyzer/presets` -> `[{id,label,dominant}]` bundled EuroSAT preview patches offered as quick examples.
 - `POST /analyze` multipart `file` and optional `?run_id=pca95-k10-s42` -> `{run_id,cluster,cluster_description,pca:[x,y],distance,alternate_cluster,alternate_distance,margin,relative_distance,reference_percentile,representatives:string[],neighbors:[{id,distance}],neighbor_scope,features:[{name,value,zscore}],warnings:string[],cohort_clusters?:number[]}`. The reference run is the default. The comparison returns `cohort_clusters` in the order of `study.points`. Distances and neighbors use the full retained PCA space. Neighbors are ranked within the assigned group of the bundled preview cohort. The browser can export this response as JSON without the input image.
 - `GET /export/study.json`, `/export/metrics.csv`, `/export/config.json` -> downloadable recorded data. `GET /export/experiments/{id}.json` downloads a runtime job record.
 - `GET /capabilities` -> `{max_experiment_samples,live_tsne:true,max_live_tsne_samples,upload_max_bytes,storage,reference_run_id,analysis_runs:string[]}`. Only bundled analysis runs are selectable.
@@ -44,7 +45,6 @@ FastAPI serves `/` and built frontend assets if `frontend/dist` exists. Vite dev
 `backend/terralens/regions.py`: `map_regions(image, artifacts_dir, requested_k)` clusters the squares of one image with K-Means++ and the elbow method after standardising them within the image; the frozen study models supply descriptions and land-model names, and `reading.py` names regions of images unlike the training data from colour and texture.
 
 `backend/terralens/sorting.py`: `sort_photos(photos, artifacts_dir, requested_k)` clusters uploaded images in the frozen PCA space with K-Means++ and automatic K. The application makes no outside network calls.
-
 
 `backend/terralens/experiments.py`: `run_experiment(config, artifacts_dir)->dict` fits independently on the compact study feature matrix. The route modules in `backend/terralens/api/` handle the HTTP contract.
 `scripts/prepare_study.py`: runnable full download/study command, configurable performance bounds; stores compact inference artifacts and reference JSON in `artifacts/`.
