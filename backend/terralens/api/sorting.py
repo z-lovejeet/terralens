@@ -43,24 +43,23 @@ async def sort(
     else:
         raise HTTPException(422, f"Choose Auto or between 2 and {MAX_CHOSEN_K} groups.")
     files = files or []
-    if not MIN_PHOTOS <= len(files) <= MAX_PHOTOS:
+    items = []
+    try:
+        if not MIN_PHOTOS <= len(files) <= MAX_PHOTOS:
+            raise HTTPException(422, f"Choose between {MIN_PHOTOS} and {MAX_PHOTOS} photos.")
+        if requested_k is not None and requested_k >= len(files):
+            raise HTTPException(422, "Choose fewer groups than photos.")
+        for upload in files:
+            raw = await upload.read(MAX_UPLOAD + 1)
+            name = (upload.filename or f"photo-{len(items) + 1}")[:120]
+            if not raw:
+                raise HTTPException(422, f"{name} is empty.")
+            if len(raw) > MAX_UPLOAD:
+                raise HTTPException(413, f"{name} is larger than 8 MB.")
+            items.append((name, raw))
+    finally:
         for upload in files:
             await upload.close()
-        raise HTTPException(422, f"Choose between {MIN_PHOTOS} and {MAX_PHOTOS} photos.")
-    if requested_k is not None and requested_k >= len(files):
-        raise HTTPException(422, "Choose fewer groups than photos.")
-    items = []
-    for upload in files:
-        try:
-            raw = await upload.read(MAX_UPLOAD + 1)
-        finally:
-            await upload.close()
-        name = (upload.filename or f"photo-{len(items) + 1}")[:120]
-        if not raw:
-            raise HTTPException(422, f"{name} is empty.")
-        if len(raw) > MAX_UPLOAD:
-            raise HTTPException(413, f"{name} is larger than 8 MB.")
-        items.append((name, raw))
     try:
         return await asyncio.get_running_loop().run_in_executor(resources.upload_worker, _sort_job, items, resources.artifacts, requested_k)
     except HTTPException:
