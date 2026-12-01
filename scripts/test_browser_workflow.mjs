@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /** Comprehensive Browser Testing Suite for TerraLens.
- * Tests all pages in Google Chrome via Chrome DevTools Protocol (CDP):
+ * Tests key pages in Google Chrome via Chrome DevTools Protocol (CDP):
  * - #observatory
- * - #scanner (Regional Scene Scanner)
- * - #changes (Temporal Change & Deforestation Detector)
+ * - #regions (Map my image)
  * - #analyzer (Preset test, Anomaly radar & Survey dossier)
  * - #clusters (Discovered cluster atlas)
  * - #diagnostics (Sub-tabs: Manifolds, Benchmarks, Reference audit)
@@ -214,7 +213,7 @@ async function main() {
     }
 
     // Subtab 1: Manifolds
-    const manifoldCanvases = await evaluate("document.querySelectorAll('.projection-canvas-container, .scatter-plot').length");
+    const manifoldCanvases = await evaluate("document.querySelectorAll('.scatter-shell').length");
     console.log("  Manifolds scatter canvases:", manifoldCanvases);
     await capture("test-5-diagnostics-manifolds.jpg");
 
